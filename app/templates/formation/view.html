@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}{{ formation.nom }} - Gestion Emploi du Temps{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>{{ formation.nom }}</h1>
+        <p class="text-muted">
+            TD: {{ formation.nb_groupes_td }} groupe(s) | TP: {{ formation.nb_groupes_tp }} groupe(s)
+        </p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('formation.edit_formation', formation_id=formation.id) }}" class="btn btn-warning">
+                ✏️ Modifier
+            </a>
+            <a href="{{ url_for('seance.planning', formation_id=formation.id) }}" class="btn btn-info">
+                📅 Planning
+            </a>
+            <a href="{{ url_for('seance.planning_print', formation_id=formation.id) }}" class="btn btn-secondary" target="_blank">
+                🖨️ Imprimer
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Onglets -->
+<ul class="nav nav-tabs mb-4" id="formationTabs">
+    <li class="nav-item">
+        <a class="nav-link active" data-bs-toggle="tab" href="#modules">📦 Modules</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#enseignants">👨‍🏫 Enseignants</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#seances">📅 Séances</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#resume">📊 Résumé</a>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- TAB MODULES -->
+    <div id="modules" class="tab-pane fade show active">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Modules</h3>
+            <a href="{{ url_for('module.new_module', formation_id=formation.id) }}" class="btn btn-primary btn-sm">
+                ➕ Ajouter un Module
+            </a>
+        </div>
+
+        {% if modules %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Code</th>
+                            <th>Libellé</th>
+                            <th>CM (h)</th>
+                            <th>TD (h)</th>
+                            <th>TP (h)</th>
+                            <th>Total (h)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for module in modules %}
+                            <tr>
+                                <td><strong>{{ module.code }}</strong></td>
+                                <td>{{ module.libelle }}</td>
+                                <td>{{ module.heures_cm }}</td>
+                                <td>{{ module.heures_td }}</td>
+                                <td>{{ module.heures_tp }}</td>
+                                <td><strong>{{ module.total_heures() }}</strong></td>
+                                <td>
+                                    <a href="{{ url_for('module.view_module', module_id=module.id) }}" class="btn btn-sm btn-info">Voir</a>
+                                    <a href="{{ url_for('module.edit_module', module_id=module.id) }}" class="btn btn-sm btn-warning">Éditer</a>
+                                    <form method="POST" action="{{ url_for('module.delete_module', module_id=module.id) }}" class="d-inline" onsubmit="return confirm('Êtes-vous sûr?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">Aucun module créé. <a href="{{ url_for('module.new_module', formation_id=formation.id) }}">Créer un module</a></div>
+        {% endif %}
+    </div>
+
+    <!-- TAB ENSEIGNANTS -->
+    <div id="enseignants" class="tab-pane fade">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Enseignants</h3>
+            <a href="{{ url_for('enseignant.new_enseignant', formation_id=formation.id) }}" class="btn btn-primary btn-sm">
+                ➕ Ajouter un Enseignant
+            </a>
+        </div>
+
+        {% if formation.enseignants %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enseignant in formation.enseignants %}
+                            <tr>
+                                <td>{{ enseignant.nom }}</td>
+                                <td>{{ enseignant.prenom }}</td>
+                                <td>
+                                    <a href="{{ url_for('enseignant.edit_enseignant', enseignant_id=enseignant.id) }}" class="btn btn-sm btn-warning">Éditer</a>
+                                    <form method="POST" action="{{ url_for('enseignant.delete_enseignant', enseignant_id=enseignant.id) }}" class="d-inline" onsubmit="return confirm('Êtes-vous sûr?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">Aucun enseignant créé. <a href="{{ url_for('enseignant.new_enseignant', formation_id=formation.id) }}">Créer un enseignant</a></div>
+        {% endif %}
+    </div>
+
+    <!-- TAB SEANCES -->
+    <div id="seances" class="tab-pane fade">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Séances Planifiées</h3>
+            <a href="{{ url_for('seance.new_seance', formation_id=formation.id) }}" class="btn btn-primary btn-sm">
+                ➕ Planifier une Séance
+            </a>
+        </div>
+
+        {% if seances %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Heure</th>
+                            <th>Module</th>
+                            <th>Type</th>
+                            <th>Enseignant</th>
+                            <th>Durée (h)</th>
+                            <th>Groupe</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for seance in seances %}
+                            <tr>
+                                <td>{{ seance.date.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ seance.heure_debut.strftime('%H:%M') }} - {{ seance.heure_fin().strftime('%H:%M') }}</td>
+                                <td>{{ seance.module.code }}</td>
+                                <td><span class="badge bg-info">{{ seance.type_seance }}</span></td>
+                                <td>{{ seance.enseignant.nom_complet() }}</td>
+                                <td>{{ seance.duree }}</td>
+                                <td>
+                                    {% if seance.groupe_td %}TD {{ seance.groupe_td }}{% elif seance.groupe_tp %}TP {{ seance.groupe_tp }}{% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('seance.edit_seance', seance_id=seance.id) }}" class="btn btn-sm btn-warning">Éditer</a>
+                                    <form method="POST" action="{{ url_for('seance.delete_seance', seance_id=seance.id) }}" class="d-inline" onsubmit="return confirm('Êtes-vous sûr?');">
+                                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">Aucune séance planifiée. <a href="{{ url_for('seance.new_seance', formation_id=formation.id) }}">Planifier une séance</a></div>
+        {% endif %}
+    </div>
+
+    <!-- TAB RESUME -->
+    <div id="resume" class="tab-pane fade">
+        <h3>Résumé de la Planification</h3>
+        <div id="resume-content" class="mt-3">
+            <div class="text-center">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Chargement...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Charger le résumé quand on clique sur l'onglet
+    document.querySelector('a[href="#resume"]').addEventListener('click', function() {
+        fetch('{{ url_for("formation.api_resume_formation", formation_id=formation.id) }}')
+            .then(response => response.json())
+            .then(data => {
+                let html = '<div class="row">';
+                data.modules.forEach(module => {
+                    const cmPercent = module.pourcentage_cm;
+                    const tdPercent = module.pourcentage_td;
+                    const tpPercent = module.pourcentage_tp;
+                    
+                    html += `
+                        <div class="col-md-6 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">${module.code} - ${module.id}</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-2"><strong>CM:</strong> ${module.heures_placees.CM.toFixed(1)}h / ${module.heures_prevues.CM}h
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar ${cmPercent > 100 ? 'bg-danger' : 'bg-success'}" style="width: ${Math.min(cmPercent, 100)}%">
+                                                ${cmPercent}%
+                                            </div>
+                                        </div>
+                                    </p>
+                                    <p class="mb-2"><strong>TD:</strong> ${module.heures_placees.TD.toFixed(1)}h / ${module.heures_prevues.TD}h
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar ${tdPercent > 100 ? 'bg-danger' : 'bg-success'}" style="width: ${Math.min(tdPercent, 100)}%">
+                                                ${tdPercent}%
+                                            </div>
+                                        </div>
+                                    </p>
+                                    <p class="mb-2"><strong>TP:</strong> ${module.heures_placees.TP.toFixed(1)}h / ${module.heures_prevues.TP}h
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar ${tpPercent > 100 ? 'bg-danger' : 'bg-success'}" style="width: ${Math.min(tpPercent, 100)}%">
+                                                ${tpPercent}%
+                                            </div>
+                                        </div>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                document.getElementById('resume-content').innerHTML = html;
+            });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Nouveau Module{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h2 class="mb-4">Ajouter un Module</h2>
+        
+        <form method="POST" class="needs-validation">
+            {{ form.hidden_tag() }}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="code" class="form-label">Code du module</label>
+                    {{ form.code(class="form-control" + (" is-invalid" if form.code.errors else "")) }}
+                    {% if form.code.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.code.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="libelle" class="form-label">Libellé</label>
+                    {{ form.libelle(class="form-control" + (" is-invalid" if form.libelle.errors else "")) }}
+                    {% if form.libelle.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.libelle.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="heures_cm" class="form-label">Heures CM</label>
+                    {{ form.heures_cm(class="form-control" + (" is-invalid" if form.heures_cm.errors else ""), placeholder="0") }}
+                    {% if form.heures_cm.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.heures_cm.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="heures_td" class="form-label">Heures TD</label>
+                    {{ form.heures_td(class="form-control" + (" is-invalid" if form.heures_td.errors else ""), placeholder="0") }}
+                    {% if form.heures_td.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.heures_td.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="heures_tp" class="form-label">Heures TP</label>
+                    {{ form.heures_tp(class="form-control" + (" is-invalid" if form.heures_tp.errors else ""), placeholder="0") }}
+                    {% if form.heures_tp.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.heures_tp.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('formation.view_formation', formation_id=formation.id) }}" class="btn btn-secondary">Annuler</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Nouvel Enseignant{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <h2 class="mb-4">Ajouter un Enseignant</h2>
+        
+        <form method="POST" class="needs-validation">
+            {{ form.hidden_tag() }}
+            
+            <div class="mb-3">
+                <label for="nom" class="form-label">Nom</label>
+                {{ form.nom(class="form-control" + (" is-invalid" if form.nom.errors else "")) }}
+                {% if form.nom.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.nom.errors %}{{ error }}<br>{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                <label for="prenom" class="form-label">Prénom</label>
+                {{ form.prenom(class="form-control" + (" is-invalid" if form.prenom.errors else "")) }}
+                {% if form.prenom.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.prenom.errors %}{{ error }}<br>{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('formation.view_formation', formation_id=formation.id) }}" class="btn btn-secondary">Annuler</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

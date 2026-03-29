@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Gestion Emploi du Temps{% endblock %}
+
+{% block content %}
+<!-- Header Moderne -->
+<div class="mb-5 pb-4" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%); border-radius: 1rem; padding: 2rem;">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="mb-2" style="font-size: 2.5rem; font-weight: 700; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                📅 Gestion de l'Emploi du Temps
+            </h1>
+            <p class="text-muted" style="font-size: 1.1rem;">
+                Planifiez, organisez et gérez vos formations avec efficacité
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('formation.new_formation') }}" class="btn btn-primary btn-lg" style="padding: 0.75rem 2rem;">
+                ➕ Nouvelle Formation
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if formations %}
+    <!-- Grille de Formations Moderne -->
+    <div class="mb-4">
+        <h3 class="mb-4" style="font-weight: 700; color: #1f2937;">
+            Formations Actives ({{ formations|length }})
+        </h3>
+        <div class="row g-4">
+            {% for formation in formations %}
+                <div class="col-lg-6 col-xl-4 fade-in" style="animation-delay: {{ loop.index0 * 100 }}ms;">
+                    <div class="card h-100 shadow-sm" style="border: none; border-top: 3px solid #6366f1; overflow: hidden;">
+                        <!-- Card Header -->
+                        <div style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 1.5rem; color: white;">
+                            <h5 class="mb-1" style="font-weight: 700;">{{ formation.nom }}</h5>
+                            <small class="opacity-75">
+                                Créée le {{ formation.date_creation.strftime('%d/%m/%Y') }}
+                            </small>
+                        </div>
+                        
+                        <!-- Card Body -->
+                        <div class="card-body">
+                            <!-- Stats -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-6">
+                                    <div style="background: #f0f9ff; padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: #3b82f6;">
+                                            {{ formation.modules|length }}
+                                        </div>
+                                        <small style="color: #6b7280;">Modules</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div style="background: #fef3c7; padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: #f59e0b;">
+                                            {{ formation.enseignants|length }}
+                                        </div>
+                                        <small style="color: #6b7280;">Enseignants</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row g-3 mb-4">
+                                <div class="col-6">
+                                    <div style="background: #ecfdf5; padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: #10b981;">
+                                            {{ formation.seances|length }}
+                                        </div>
+                                        <small style="color: #6b7280;">Séances</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div style="background: #f3e8ff; padding: 1rem; border-radius: 0.5rem; text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 700; color: #8b5cf6;">
+                                            {{ [formation.nb_groupes_td, formation.nb_groupes_tp] | max }}
+                                        </div>
+                                        <small style="color: #6b7280;">Groupes</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Card Footer avec Actions -->
+                        <div style="border-top: 1px solid #e5e7eb; padding: 1rem; background: #f9fafb;">
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('formation.view_formation', formation_id=formation.id) }}" class="btn btn-primary" style="margin-bottom: 0.5rem;">
+                                    👁️ Voir Détails
+                                </a>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ url_for('formation.edit_formation', formation_id=formation.id) }}" class="btn btn-secondary flex-grow-1" style="font-size: 0.9rem;">
+                                        ✏️ Modifier
+                                    </a>
+                                    <form method="POST" action="{{ url_for('formation.delete_formation', formation_id=formation.id) }}" class="flex-grow-1" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette formation et toutes ses données?');">
+                                        <button type="submit" class="btn btn-danger w-100" style="font-size: 0.9rem;">
+                                            🗑️ Supprimer
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% else %}
+    <!-- État Vide Moderne -->
+    <div style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%); border: 2px dashed #d1d5db; border-radius: 1rem; padding: 3rem; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+        <h4 style="font-weight: 700; color: #1f2937; margin-bottom: 0.5rem;">Aucune formation créée</h4>
+        <p style="color: #6b7280; margin-bottom: 2rem;">
+            Commencez par créer votre première formation pour démarrer
+        </p>
+        <a href="{{ url_for('formation.new_formation') }}" class="btn btn-primary btn-lg">
+            ➕ Créer une Formation
+        </a>
+    </div>
+{% endif %}
+
+<style>
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .fade-in {
+        animation: fadeIn 500ms ease-out forwards;
+    }
+    
+    .card {
+        transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}

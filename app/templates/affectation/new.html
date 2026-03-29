@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Affecter Enseignant{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h2 class="mb-4">Affecter un Enseignant au Module</h2>
+        <p class="text-muted mb-4">Module: <strong>{{ module.code }} - {{ module.libelle }}</strong></p>
+        
+        <form method="POST" class="needs-validation">
+            {{ form.hidden_tag() }}
+            
+            <div class="mb-3">
+                <label for="enseignant_id" class="form-label">Enseignant</label>
+                {{ form.enseignant_id(class="form-select" + (" is-invalid" if form.enseignant_id.errors else "")) }}
+                {% if form.enseignant_id.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.enseignant_id.errors %}{{ error }}<br>{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="heures_cm" class="form-label">
+                        Heures CM 
+                        <small class="text-muted">(Total: {{ module.heures_cm }}h)</small>
+                    </label>
+                    {{ form.heures_cm(class="form-control" + (" is-invalid" if form.heures_cm.errors else ""), placeholder="0") }}
+                    {% if form.heures_cm.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.heures_cm.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="heures_td" class="form-label">
+                        Heures TD 
+                        <small class="text-muted">(Total: {{ module.heures_td }}h)</small>
+                    </label>
+                    {{ form.heures_td(class="form-control" + (" is-invalid" if form.heures_td.errors else ""), placeholder="0") }}
+                    {% if form.heures_td.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.heures_td.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="heures_tp" class="form-label">
+                        Heures TP 
+                        <small class="text-muted">(Total: {{ module.heures_tp }}h)</small>
+                    </label>
+                    {{ form.heures_tp(class="form-control" + (" is-invalid" if form.heures_tp.errors else ""), placeholder="0") }}
+                    {% if form.heures_tp.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.heures_tp.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <strong>Note:</strong> Vérifiez que la somme des heures affectées à tous les enseignants correspond au volume prévu dans la maquette.
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('module.view_module', module_id=module.id) }}" class="btn btn-secondary">Annuler</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

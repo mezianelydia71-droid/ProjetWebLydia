@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Planning - {{ formation.nom }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Planning - {{ formation.nom }}</h1>
+    <div>
+        <a href="{{ url_for('seance.planning_print', formation_id=formation.id) }}" class="btn btn-secondary" target="_blank">
+            🖨️ Imprimer
+        </a>
+        <a href="{{ url_for('formation.view_formation', formation_id=formation.id) }}" class="btn btn-secondary">Retour</a>
+    </div>
+</div>
+
+{% if seances %}
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Heure</th>
+                    <th>Module</th>
+                    <th>Type</th>
+                    <th>Enseignant</th>
+                    <th>Durée</th>
+                    <th>Groupe</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for seance in seances %}
+                    <tr>
+                        <td><strong>{{ seance.date.strftime('%d/%m/%Y') }}</strong></td>
+                        <td>{{ seance.heure_debut.strftime('%H:%M') }} - {{ seance.heure_fin().strftime('%H:%M') }}</td>
+                        <td>{{ seance.module.code }}</td>
+                        <td><span class="badge bg-info">{{ seance.type_seance }}</span></td>
+                        <td>{{ seance.enseignant.nom_complet() }}</td>
+                        <td>{{ seance.duree }}h</td>
+                        <td>
+                            {% if seance.groupe_td %}TD {{ seance.groupe_td }}
+                            {% elif seance.groupe_tp %}TP {{ seance.groupe_tp }}
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>{{ seance.description or '-' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">Aucune séance planifiée.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{{ module.code }} - Détails du Module{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>{{ module.code }} - {{ module.libelle }}</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('module.edit_module', module_id=module.id) }}" class="btn btn-warning">Modifier</a>
+        <a href="{{ url_for('formation.view_formation', formation_id=module.formation_id) }}" class="btn btn-secondary">Retour</a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title">Cours Magistraux (CM)</h6>
+                <h2>{{ module.heures_cm }}h</h2>
+                <p class="text-muted">Prévu: {{ module.heures_cm }}h | Placé: {{ module.heures_placees('CM') }}h</p>
+                <div class="progress">
+                    <div class="progress-bar" style="width: {{ (module.heures_placees('CM') / module.heures_cm * 100) if module.heures_cm > 0 else 0 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title">Travaux Dirigés (TD)</h6>
+                <h2>{{ module.heures_td }}h</h2>
+                <p class="text-muted">Prévu: {{ module.heures_td }}h | Placé: {{ module.heures_placees('TD') }}h</p>
+                <div class="progress">
+                    <div class="progress-bar" style="width: {{ (module.heures_placees('TD') / module.heures_td * 100) if module.heures_td > 0 else 0 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title">Travaux Pratiques (TP)</h6>
+                <h2>{{ module.heures_tp }}h</h2>
+                <p class="text-muted">Prévu: {{ module.heures_tp }}h | Placé: {{ module.heures_placees('TP') }}h</p>
+                <div class="progress">
+                    <div class="progress-bar" style="width: {{ (module.heures_placees('TP') / module.heures_tp * 100) if module.heures_tp > 0 else 0 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AFFECTATIONS -->
+<h3 class="mb-3">Affectations aux Enseignants</h3>
+<div class="mb-3">
+    <a href="{{ url_for('affectation.new_affectation', module_id=module.id) }}" class="btn btn-primary btn-sm">➕ Affecter un Enseignant</a>
+</div>
+
+{% if affectations %}
+    <div class="table-responsive mb-4">
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Enseignant</th>
+                    <th>CM (h)</th>
+                    <th>TD (h)</th>
+                    <th>TP (h)</th>
+                    <th>Total (h)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for affectation in affectations %}
+                    <tr>
+                        <td>{{ affectation.enseignant.nom_complet() }}</td>
+                        <td>{{ affectation.heures_cm }}</td>
+                        <td>{{ affectation.heures_td }}</td>
+                        <td>{{ affectation.heures_tp }}</td>
+                        <td><strong>{{ affectation.total_heures() }}</strong></td>
+                        <td>
+                            <form method="POST" action="{{ url_for('affectation.delete_affectation', affectation_id=affectation.id) }}" class="d-inline" onsubmit="return confirm('Êtes-vous sûr?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info mb-4">Aucun enseignant affecté. <a href="{{ url_for('affectation.new_affectation', module_id=module.id) }}">Affecter un enseignant</a></div>
+{% endif %}
+
+<!-- SEANCES -->
+<h3 class="mb-3">Séances Planifiées</h3>
+
+{% if seances %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Heure</th>
+                    <th>Type</th>
+                    <th>Enseignant</th>
+                    <th>Durée</th>
+                    <th>Groupe</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for seance in seances %}
+                    <tr>
+                        <td>{{ seance.date.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ seance.heure_debut.strftime('%H:%M') }} - {{ seance.heure_fin().strftime('%H:%M') }}</td>
+                        <td><span class="badge bg-info">{{ seance.type_seance }}</span></td>
+                        <td>{{ seance.enseignant.nom_complet() }}</td>
+                        <td>{{ seance.duree }}h</td>
+                        <td>
+                            {% if seance.groupe_td %}TD {{ seance.groupe_td }}{% elif seance.groupe_tp %}TP {{ seance.groupe_tp }}{% else %}-{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">Aucune séance planifiée pour ce module.</div>
+{% endif %}
+{% endblock %}

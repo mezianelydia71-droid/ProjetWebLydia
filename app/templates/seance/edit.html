@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Modifier Séance{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h2 class="mb-4">Modifier la Séance</h2>
+        
+        <form method="POST" class="needs-validation" id="seanceForm">
+            {{ form.hidden_tag() }}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="module_id" class="form-label">Module</label>
+                    {{ form.module_id(class="form-select" + (" is-invalid" if form.module_id.errors else "")) }}
+                    {% if form.module_id.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.module_id.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="enseignant_id" class="form-label">Enseignant</label>
+                    {{ form.enseignant_id(class="form-select" + (" is-invalid" if form.enseignant_id.errors else "")) }}
+                    {% if form.enseignant_id.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.enseignant_id.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="type_seance" class="form-label">Type de séance</label>
+                    {{ form.type_seance(class="form-select" + (" is-invalid" if form.type_seance.errors else "")) }}
+                    {% if form.type_seance.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.type_seance.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="date" class="form-label">Date</label>
+                    {{ form.date(class="form-control" + (" is-invalid" if form.date.errors else "")) }}
+                    {% if form.date.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.date.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="heure_debut" class="form-label">Heure de début</label>
+                    {{ form.heure_debut(class="form-control" + (" is-invalid" if form.heure_debut.errors else "")) }}
+                    {% if form.heure_debut.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.heure_debut.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label for="duree" class="form-label">Durée (heures)</label>
+                    {{ form.duree(class="form-control" + (" is-invalid" if form.duree.errors else "")) }}
+                    {% if form.duree.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.duree.errors %}{{ error }}<br>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Heure de fin</label>
+                    <input type="text" class="form-control" id="heure_fin" disabled>
+                    <small class="text-muted">Calculée automatiquement</small>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="groupe_td" class="form-label">Groupe TD (optionnel)</label>
+                    {{ form.groupe_td(class="form-control") }}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="groupe_tp" class="form-label">Groupe TP (optionnel)</label>
+                    {{ form.groupe_tp(class="form-control") }}
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                {{ form.description(class="form-control", rows="3") }}
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('formation.view_formation', formation_id=seance.formation_id) }}" class="btn btn-secondary">Annuler</a>
+                {{ form.submit(class="btn btn-warning", value="Mettre à jour") }}
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('seanceForm').addEventListener('input', function() {
+    const heureDebut = document.querySelector('input[name="heure_debut"]').value;
+    const duree = parseFloat(document.querySelector('input[name="duree"]').value) || 0;
+    
+    if (heureDebut) {
+        const [hours, minutes] = heureDebut.split(':').map(Number);
+        const totalMinutes = hours * 60 + minutes + duree * 60;
+        const newHours = Math.floor(totalMinutes / 60) % 24;
+        const newMinutes = totalMinutes % 60;
+        
+        document.getElementById('heure_fin').value = 
+            String(newHours).padStart(2, '0') + ':' + String(Math.round(newMinutes)).padStart(2, '0');
+    }
+});
+</script>
+{% endblock %}

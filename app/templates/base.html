@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion Emploi du Temps{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar Moderne -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <span style="font-size: 1.8rem;">📅</span> Emploi du Temps
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.index') }}">
+                            🏠 Accueil
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-primary btn-sm text-white" href="{{ url_for('formation.new_formation') }}">
+                            ➕ Nouvelle Formation
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages Flash avec animations -->
+    <div class="container mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert" style="animation: slideInLeft 300ms ease-out;">
+                        <strong>
+                            {% if category == 'error' %}❌ Erreur:{% elif category == 'success' %}✅ Succès:{% elif category == 'warning' %}⚠️ Attention:{% else %}ℹ️ Info:{% endif %}
+                        </strong>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Contenu Principal -->
+    <main class="container py-4" style="animation: fadeIn 400ms ease-out;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer Moderne -->
+    <footer class="mt-5 pt-5">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5 class="text-white mb-3">📅 Gestion Emploi du Temps</h5>
+                    <p class="text-gray-300">Application moderne pour la gestion complète des emplois du temps et affectations.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-gray-300 mb-2">
+                        <strong>Développé avec:</strong>
+                    </p>
+                    <p class="text-gray-400 small">Python • Flask • SQLAlchemy • Bootstrap 5</p>
+                </div>
+            </div>
+            <hr class="bg-gray-700">
+            <div class="row py-3">
+                <div class="col-12 text-center">
+                    <p class="text-gray-400 mb-0">
+                        &copy; 2026 Gestion Emploi du Temps | 
+                        <span class="text-primary-light">v1.0</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
